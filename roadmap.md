@@ -1,4 +1,4 @@
-# 🚗 Smart Parking Slot Management System
+# 🚗 ParkEase: Smart Parking Slot Management System
 
 > Modular, testable Python architecture for a parking slot management system.
 > Core logic is **GUI-independent** — Tkinter is a thin wrapper added at the very end.
