@@ -42,7 +42,12 @@ def usage_summary(transactions: list[Transaction]) -> dict:
     fees      = df["fee"].dropna().to_numpy()
     durations = df["duration_minutes"].dropna().to_numpy()
 
-    busiest = df["slot_id"].value_counts().idxmax()
+    closed = df[df["is_active"] == False]
+
+    if closed.empty:
+        busiest = None
+    else:
+        busiest = closed["slot_id"].value_counts().idxmax()
 
     return {
         "total_sessions":   len(df),

@@ -42,36 +42,48 @@ class ParkEaseApp:
             font=("Arial", 18, "bold")
         ).grid(row=0, column=0, columnspan=2, pady=15)
 
-        # ---- Inputs ----
-        tk.Label(container, text="Vehicle No", font=("Arial", 11)).grid(row=1, column=0, pady=8)
-        self.vehicle_entry = tk.Entry(container, font=("Arial", 11), width=20)
-        self.vehicle_entry.grid(row=1, column=1, pady=8)
+        # -----Available Slots Label----
+        self.avail_label = tk.Label(container, text="", font=("Arial", 11, "bold"), fg="green")
+        self.avail_label.grid(row=1, column=0, columnspan=2)
+        self.update_available()
 
-        tk.Label(container, text="Phone", font=("Arial", 11)).grid(row=2, column=0, pady=8)
+
+        # ---- Inputs ----
+        tk.Label(container, text="Vehicle No", font=("Arial", 11)).grid(row=2, column=0, pady=8)
+        self.vehicle_entry = tk.Entry(container, font=("Arial", 11), width=20)
+        self.vehicle_entry.grid(row=2, column=1, pady=8)
+
+        tk.Label(container, text="Phone", font=("Arial", 11)).grid(row=3, column=0, pady=8)
         self.phone_entry = tk.Entry(container, font=("Arial", 11), width=20)
-        self.phone_entry.grid(row=2, column=1, pady=8)
+        self.phone_entry.grid(row=3, column=1, pady=8)
 
         # ---- Buttons ----
         btn_font = ("Arial", 11)
 
         tk.Button(container, text="Assign Slot", width=18, font=btn_font, command=self.assign)\
-            .grid(row=3, column=0, pady=6)
-
-        tk.Button(container, text="Find Vehicle", width=18, font=btn_font, command=self.find)\
-            .grid(row=3, column=1, pady=6)
-
-        tk.Button(container, text="Exit Vehicle", width=18, font=btn_font, command=self.exit)\
             .grid(row=4, column=0, pady=6)
 
-        tk.Button(container, text="Summary", width=18, font=btn_font, command=self.summary)\
+        tk.Button(container, text="Find Vehicle", width=18, font=btn_font, command=self.find)\
             .grid(row=4, column=1, pady=6)
 
-        tk.Button(container, text="Reports", width=18, font=btn_font, command=self.show_reports)\
+        tk.Button(container, text="Exit Vehicle", width=18, font=btn_font, command=self.exit)\
             .grid(row=5, column=0, pady=6)
 
-        tk.Button(container, text="Charts", width=18, font=btn_font, command=self.show_charts)\
+        tk.Button(container, text="Summary", width=18, font=btn_font, command=self.summary)\
             .grid(row=5, column=1, pady=6)
-        tk.Button(container, text="Close", width=18, font=btn_font, command=self.close_app).grid(row=6, column=0, columnspan=2, pady=10)
+
+        tk.Button(container, text="Reports", width=18, font=btn_font, command=self.show_reports)\
+            .grid(row=6, column=0, pady=6)
+
+        tk.Button(container, text="Charts", width=18, font=btn_font, command=self.show_charts)\
+            .grid(row=6, column=1, pady=6)
+        
+        tk.Button(container, text="Active Vehicles", width=18, font=btn_font,
+                  command=self.show_active).grid(row=7, column=0, pady=6)
+        tk.Button(container, text="Clear Fields", width=18, font=btn_font,
+                  command=self.clear_fields).grid(row=7, column=1, pady=6)
+        tk.Button(container, text="Close", width=18, font=btn_font, 
+                  command=self.close_app).grid(row=8, column=0, columnspan=2, pady=10)
 
     # ---------------- Actions ----------------
 
@@ -88,6 +100,7 @@ class ParkEaseApp:
         )
 
         messagebox.showinfo("Result", msg)
+        self.update_available()
 
     def find(self):
         result = self.ps.find_vehicle(self.vehicle_entry.get())
@@ -99,6 +112,7 @@ class ParkEaseApp:
         )
 
         messagebox.showinfo("Result", msg)
+        self.update_available()
 
     def exit(self):
         result = self.ps.exit_vehicle(self.vehicle_entry.get())
@@ -110,6 +124,7 @@ class ParkEaseApp:
         )
 
         messagebox.showinfo("Result", msg)
+        self.update_available()
 
     def summary(self):
         result = self.ps.get_slot_summary()
@@ -121,6 +136,7 @@ class ParkEaseApp:
         )
 
         messagebox.showinfo("Summary", msg)
+        self.update_available()
 
     # ---------------- Reports ----------------
 
@@ -128,7 +144,19 @@ class ParkEaseApp:
         txns = TransactionRepository().all()
         result = usage_summary(txns)
 
-        messagebox.showinfo("Report Summary", str(result))
+        if "message" in result:
+            msg = result["message"]
+        else:
+            msg = (
+                f"Sessions: {result['total_sessions']}\n"
+                f"Revenue: ₹{result['total_revenue']}\n"
+                f"Avg Fee: ₹{result['avg_fee']}\n"
+                f"Max Fee: ₹{result['max_fee']}\n"
+                f"Busiest Slot: {result['busiest_slot']}"
+            )
+
+        messagebox.showinfo("Report Summary", msg)
+        self.update_available()
 
     def show_charts(self):
         txns = TransactionRepository().all()
@@ -137,6 +165,35 @@ class ParkEaseApp:
             messagebox.showinfo("No Data", "No transactions available to plot.")
             return
         plot_revenue_by_slot(txns)
+        self.update_available()
+
+    #---------------- Active Vehicles ----------------
+    def show_active(self):
+        txns = TransactionRepository().all_active()
+
+        if not txns:
+            messagebox.showinfo("Active Vehicles", "No vehicles currently parked.")
+            return
+
+        msg = "Currently Parked:\n\n"
+
+        for t in txns:
+            msg += f"{t.vehicle_no} → {t.slot_id} ({t.entry_time.strftime('%H:%M')})\n"
+
+        messagebox.showinfo("Active Vehicles", msg)
+        self.update_available()
+
+    #---------------- Clear Inputs ----------------
+    def clear_fields(self):
+        self.vehicle_entry.delete(0, tk.END)
+        self.phone_entry.delete(0, tk.END)
+        self.vehicle_entry.focus()
+        self.update_available()
+
+    #---------------- Update Available Slots ----------------
+    def update_available(self):
+        summary = self.ps.get_slot_summary()
+        self.avail_label.config(text=f"Available Slots: {summary.get('available')}")
 
     #---------------- Close App ----------------
     def close_app(self):
