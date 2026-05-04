@@ -78,6 +78,43 @@ class SlotRepository:
         df = pd.concat([df, pd.DataFrame([slot.to_dict()])], ignore_index=True)
         _write_csv(self._path, df)
 
+    def add_slot(self, slot_id: str):
+        df = _read_csv(self._path, SLOT_COLS)
+    
+        slot_id = slot_id.strip().upper()
+    
+        if slot_id in df["slot_id"].values:
+            return False
+    
+        new_row = {
+            "slot_id": slot_id,
+            "is_occupied": "False",
+            "is_active": "True",
+            "vehicle_no": ""
+        }
+    
+        df = pd.concat([df, pd.DataFrame([new_row])], ignore_index=True)
+        _write_csv(self._path, df)
+        return True
+    
+    
+    def remove_slot(self, slot_id: str):
+        df = _read_csv(self._path, SLOT_COLS)
+    
+        slot_id = slot_id.strip().upper()
+    
+        if slot_id not in df["slot_id"].values:
+            return False
+    
+        # prevent deleting occupied slot (IMPORTANT)
+        row = df[df["slot_id"] == slot_id]
+        if not row.empty and row.iloc[0]["is_occupied"] == "True":
+            return "occupied"
+    
+        df = df[df["slot_id"] != slot_id]
+        _write_csv(self._path, df)
+        return True
+
 
 # ── TransactionRepository ─────────────────────────────────────────────────────
 
