@@ -86,6 +86,13 @@ git clone https://github.com/shreyas20097/ParkEase.git #paste access token for p
 git checkout Dev
 cd ParkEase
 ```
+or using ssh (far easier)
+
+```bash
+git clone git@github.com:shreyas20097/ParkEase.git
+git checkout Dev
+cd ParkEase
+```
 
 ---
 
