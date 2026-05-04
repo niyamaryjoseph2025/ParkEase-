@@ -11,7 +11,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from datetime import datetime
 
-from core.model import Transaction
+from parking_system.core.model import Transaction
 
 
 def _to_df(transactions: list[Transaction]) -> pd.DataFrame:
