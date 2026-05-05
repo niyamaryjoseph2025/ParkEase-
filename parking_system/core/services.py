@@ -197,24 +197,67 @@ class ParkingService:
 # ── Phase-1 in-memory repos (replaced by CSV repos in Phase 2) ───────────────
 
 class _MemorySlotRepo:
+    """
+    In-memory slot repository for Phase 1 testing.
+    
+    Stores slots in a dictionary for fast access without file I/O.
+    Replaced by SlotRepository in Phase 2 for persistent CSV storage.
+    """
+    
     def __init__(self):
+        """
+        Initialize with predefined slot layout (A1-A5, B1-B5).
+        """
         self._data = {f"{r}{n}": Slot(slot_id=f"{r}{n}")
                       for r in ("A", "B") for n in range(1, 6)}
 
-    def all(self):          return list(self._data.values())
-    def get(self, sid):     return self._data.get(sid)
-    def save(self, slot):   self._data[slot.slot_id] = slot
+    def all(self):
+        """Retrieve all slots."""
+        return list(self._data.values())
+    
+    def get(self, sid):
+        """Retrieve a single slot by ID."""
+        return self._data.get(sid)
+    
+    def save(self, slot):
+        """Update a slot in memory."""
+        self._data[slot.slot_id] = slot
 
 
 class _MemoryTxnRepo:
+    """
+    In-memory transaction repository for Phase 1 testing.
+    
+    Maintains separate lists for active and closed transactions.
+    Replaced by TransactionRepository in Phase 2 for persistent CSV storage.
+    """
+    
     def __init__(self):
+        """
+        Initialize with empty active and closed transaction lists.
+        """
         self._active = {}   # vehicle_no → Transaction
         self._closed = []
 
-    def get_active(self, v):    return self._active.get(v.upper())
-    def all_active(self):       return list(self._active.values())
-    def save(self, txn):        self._active[txn.vehicle_no] = txn
+    def get_active(self, v):
+        """Retrieve active transaction for a vehicle."""
+        return self._active.get(v.upper())
+    
+    def all_active(self):
+        """Retrieve all active transactions."""
+        return list(self._active.values())
+    
+    def save(self, txn):
+        """Save a new transaction as active."""
+        self._active[txn.vehicle_no] = txn
+    
     def update(self, txn):
+        """
+        Update transaction status.
+        
+        If transaction is closed (has exit_time), move to closed list.
+        Otherwise, update in active dict.
+        """
         if not txn.is_active:
             self._closed.append(self._active.pop(txn.vehicle_no, txn))
         else:

@@ -94,9 +94,18 @@ class ValidationService:
 
     def sanitize_string(self, value: str) -> str:
         """
-        Remove characters that would break CSV storage or allow injection:
-        double-quotes, commas, backslashes, newlines.
-        Returns stripped, uppercased result.
+        Remove characters that would break CSV storage or allow injection.
+        
+        Strips dangerous characters that could:
+        - Break CSV format (commas, newlines, quotes)
+        - Introduce escape injection (backslashes)
+        - Corrupt data integrity
+        
+        Args:
+            value: Input string to sanitize
+        
+        Returns:
+            Cleaned string in uppercase, stripped of whitespace and unsafe chars
         """
         if not isinstance(value, str):
             return ""
@@ -108,11 +117,20 @@ class ValidationService:
 
     def validate_entry_payload(self, vehicle_no: str, phone: str) -> dict:
         """
-        Validate both fields at once. Useful for service pre-checks.
-
+        Validate both vehicle number and phone in one call.
+        
+        Useful for pre-checks before initiating parking operations.
+        Validates in order: vehicle first, then phone.
+        
+        Args:
+            vehicle_no: Vehicle plate number
+            phone: Owner contact number
+        
         Returns:
-            { "valid": True }
+            { "valid": True } if both fields are valid
+            
             { "valid": False, "field": "vehicle_no"|"phone", "reason": str }
+            if either field fails validation
         """
         if not self.validate_vehicle(vehicle_no):
             return {

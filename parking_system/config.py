@@ -1,6 +1,15 @@
 """
-config.py - All configurable values in one place.
-Import from here in services and repositories — never hardcode values.
+config.py - Centralized Configuration
+
+All configurable values are defined in this module to enable easy customization
+without modifying core business logic or repositories.
+
+Best Practice:
+    Always import configuration from this module instead of hardcoding values.
+    This ensures consistency across the application and simplifies future changes.
+
+Usage:
+    from parking_system.config import RATE_PER_HOUR, GRACE_MINUTES
 """
 
 # Pricing
